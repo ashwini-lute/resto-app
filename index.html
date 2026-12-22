@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resto App</title>
+
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 40px 20px;
+        font-family: Arial, sans-serif;
+        background: #f7f5f0;
+        color: #24352b;
+    }
+
+    h2 {
+        text-align: center;
+        font-size: 32px;
+        margin-bottom: 25px;
+        color: #287747;
+    }
+
+    #name,
+    #price {
+        display: block;
+        width: 100%;
+        max-width: 400px;
+        margin: 12px auto;
+        padding: 13px 15px;
+        border: 1px solid #d9ded9;
+        border-radius: 8px;
+        font-size: 16px;
+        outline: none;
+        background: white;
+    }
+
+    #name:focus,
+    #price:focus {
+        border-color: #287747;
+        box-shadow: 0 0 0 3px rgba(40, 119, 71, 0.12);
+    }
+.food-form > button {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    margin: 15px auto 30px;
+    padding: 13px;
+    background: #287747;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.food-form > button:hover {
+    background: #1e5d36;
+}
+
+    #list {
+        max-width: 400px;
+        margin: 0 auto;
+        padding: 0;
+        list-style: none;
+    }
+
+    #list li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+        padding: 15px;
+        background: white;
+        border: 1px solid #eceeea;
+        border-radius: 10px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        overflow-wrap: anywhere;
+    }
+
+    #list li button {
+        flex-shrink: 0;
+        padding: 8px 12px;
+        color: white;
+        background: #d94841;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    #list li button:hover {
+        background: #b8322b;
+    }
+
+    @media (max-width: 480px) {
+        body {
+            padding: 25px 15px;
+        }
+
+        h2 {
+            font-size: 27px;
+        }
+    }
+</style>
+
+
+</head>
+<body>
+    
+
+    <h2>Resto App</h2>
+
+    <div class="food-form">
+    <input type="text" id="name" placeholder="Enter Food Name">
+    <input type="number" id="price" placeholder="Enter Price">
+    <button id="btn" onclick="addFood()">Add Food</button>
+    </div>
+
+<ul id="list"></ul>
+    
+
+    <script>
+      
+      let localData = JSON.parse(localStorage.getItem("food"));
+      let food = localData? localData :[];
+
+      console.log(food);
+
+      editId = undefined;
+
+      displayFood()
+
+      function addFood(){
+        let name = document.querySelector("#name").value;
+        let price = document.querySelector("#price").value;
+        let id = Date.now();
+
+        if(!editId) {
+          collection = { name, price, id }
+
+          food.push(collection)
+        }
+        else{
+            food.map((item)=>{
+                if(item.id == editId){
+                   item.name = name;
+                   item.price = price; 
+                   return item
+                }
+            })
+
+            clearData()
+        }
+
+        
+
+         localStorage.setItem("food", JSON.stringify(food))
+
+        displayFood()
+
+      }
+
+      function displayFood(){
+         let list = document.querySelector("#list");
+         let collection="";
+
+         for(const item of food){
+            collection+="<li>"+item.name+" - "+item.price+" <button onclick=editFood("+item.id+")>Edit</button> <button onclick=deleteFood("+item.id+")>Delete</button></li>"
+         }
+         list.innerHTML = collection;
+      }
+
+      function deleteFood(id){
+        food = food.filter((item) =>item.id !==Number(id));
+        localStorage.setItem("food", JSON.stringify(food))
+        displayFood()
+      }
+
+      function editFood(id){
+
+        selectedFood = food.find((item) => item.id == Number(id))
+        editId = id;
+        // console.log(selectedFood);
+        document.querySelector("#name").value= selectedFood.name;
+        document.querySelector("#price").value= selectedFood.price;
+        document.querySelector("#btn").innerHTML= "Update Food";
+      }
+
+      function clearData(){
+        editId = undefined;
+        document.querySelector("#name").value= "";
+        document.querySelector("#price").value= "";
+        document.querySelector("#btn").innerHTML= "Add Food";
+      
+      }
+
+    </script>
+    
+</body>
+</html>
